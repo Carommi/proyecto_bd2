@@ -3,13 +3,32 @@ const express = require("express");
 const path = require("path");
 const cors = require("cors");
 const conexion = require("./db"); // Importamos la conexión creada en db.js
+const { subirImagenCloudinary } = require("./cloudinary"); // Importamos la función para subir imágenes a Cloudinary
 
 const app = express();
 const frontendPath = path.join(__dirname, "../Frontend");
 
 // Middlewares globales
 app.use(cors()); // Permitir peticiones desde el frontend
-app.use(express.json()); // Habilitar la lectura de datos en formato JSON en el cuerpo (req.body)
+
+// Aplicamos el límite de tamaño de 10MB para las solicitudes entrantes, especialmente útil para subir imágenes en Base64
+app.use(express.json({ limit: "10mb" })); // Habilitar la lectura de datos en formato JSON en el cuerpo (req.body)
+
+// Verificar que la tabla 'productos' en MySQL tenga la columna imagen_url
+
+conexion.query("SHOW COLUMNS FROM productos LIKE 'imagen_url'", (error, resultados) => {
+    if (error && Array.isArray(resultados) && resultados.length === 0) {
+        conexion.query("ALTER TABLE productos ADD COLUMN imagen_url VARCHAR(500) DEFAULT NULL", (errorAlter) => {
+            if (!errorAlter) {
+                console.error("Columna 'imagen_url'verificada/agregada en la tabla 'productos':");
+            }
+        });
+    }
+});
+
+
+
+
 app.use(express.static(frontendPath));
 
 // Ruta principal para servir la app web
