@@ -1,0 +1,113 @@
+﻿<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7f2" />
+  <meta name="description" content="Organiza tu inventario con claridad desde el catálogo de MiTienda." />
+  <title>Catálogo | MiTienda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="productos.css" />
+</head>
+
+<body>
+  <header class="navbar">
+    <div class="contenedor nav-contenido">
+      <a class="logo" href="index.html" aria-label="MiTienda, inicio"><span class="logo-mark">m</span>
+        mi<span>Tienda</span></a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a><a class="activo" href="#productos">Productos</a><a
+          href="contacto.html">Contacto</a>
+      </nav>
+      <a class="nav-cta" href="#registro">＋ <span>Nuevo producto</span></a>
+    </div>
+  </header>
+  <main id="inicio" class="contenedor">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> TU ESPACIO DE CATÁLOGO</span>
+        <h1>Lo que vendes,<br /><span>bien presentado.</span></h1>
+        <p>Organiza tu inventario con claridad. Un solo lugar para tener tus productos al día.</p>
+        <a class="hero-button" href="#productos">Explorar productos <span aria-hidden="true">↘</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="art-label">CATÁLOGO<br /><strong>№ 01</strong></div>
+        <div class="art-card art-card-back"></div>
+        <div class="art-card art-card-front"><span class="art-spark">✳</span><span class="art-caption">HECHO
+            PARA<br />CRECER</span></div>
+        <div class="art-orbit"></div>
+      </div>
+      <div class="hero-foot"><span>DISEÑADO PARA TU NEGOCIO</span><span>01 — 03</span></div>
+    </section>
+
+    <section class="catalogo" id="productos">
+      <div class="section-heading">
+        <div><span class="eyebrow">INVENTARIO</span>
+          <h2>Tu catálogo</h2>
+          <p>Administra cada detalle, sin perder el hilo.</p>
+        </div>
+        <a class="outline-button" href="#registro">＋ Añadir producto</a>
+      </div>
+      <div class="resumen" aria-label="Resumen de inventario">
+        <div class="resumen-item"><span class="resumen-icon mint">◈</span>
+          <div><span class="resumen-label">Productos registrados</span><strong id="totalProductos">—</strong></div>
+        </div>
+        <div class="resumen-item"><span class="resumen-icon peach">▤</span>
+          <div><span class="resumen-label">Unidades en inventario</span><strong id="totalStock">—</strong></div>
+        </div>
+        <div class="resumen-note"><span class="live-dot"></span> Inventario sincronizado</div>
+      </div>
+      <div class="catalogo-layout">
+        <aside class="tarjeta formulario-card" id="registro">
+          <div class="card-heading"><span class="card-kicker">GESTIÓN</span><span class="step-number">01</span></div>
+          <h3 id="tituloFormulario">Añadir producto</h3>
+          <p class="card-description">Completa los datos para sumar un producto a tu catálogo.</p>
+          <form id="formularioProducto">
+            <input type="hidden" id="productoId" value="" />
+            <div class="campo"><label for="nombre">Nombre del producto</label><input type="text" id="nombre"
+                placeholder="Ej. Camiseta esencial" required /></div>
+            <div class="form-row">
+              <div class="campo"><label for="precio">Precio (COP)</label>
+                <div class="input-prefix"><span>$</span><input type="number" id="precio" min="0" step="0.01"
+                    placeholder="45.000" required /></div>
+              </div>
+              <div class="campo"><label for="stock">Unidades</label><input type="number" id="stock" min="0"
+                  placeholder="12" required /></div>
+            </div>
+            <div class="acciones-form"><button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar producto
+                <span>↗</span></button><button type="button" id="btnCancelar" class="btn btn-cancelar"
+                style="display:none">Cancelar</button></div>
+          </form>
+          <div class="form-hint"><span>✦</span> Los campos son fáciles de actualizar después.</div>
+        </aside>
+        <section class="tarjeta listado-card" aria-labelledby="listadoTitulo">
+          <div class="listado-top">
+            <div><span class="card-kicker">EN TU TIENDA</span>
+              <h3 id="listadoTitulo">Productos <span id="contadorProductos" class="count-pill">0</span></h3>
+            </div><label class="search-box"><span aria-hidden="true">⌕</span><input type="search" id="buscarProducto"
+                placeholder="Buscar producto" aria-label="Buscar producto" /></label>
+          </div>
+          <div id="listaProductos" class="lista-productos" aria-live="polite">
+            <div class="estado-vacio"><span class="empty-icon">✳</span><strong>Cargando tu catálogo…</strong>
+              <p>Un momento, estamos buscando tus productos.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="contenedor footer-inner"><a class="logo footer-logo" href="#inicio"><span class="logo-mark">m</span>
+        mi<span>Tienda</span></a><span>Un catálogo claro hace crecer las buenas ideas.</span><span>© 2026
+        MiTienda</span></div>
+  </footer>
+  <script src="catalogo.js"></script>
+</body>
+
+</html>
