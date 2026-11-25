@@ -1,96 +1,74 @@
-<!DOCTYPE html>
-<html lang="en">
-
+﻿<!doctype html>
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contacto & Mensajes</title>
-
-    <!-- Fuente moderna -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet" />
-    <link rel="stylesheet" href="estilos.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f7f2" />
+  <meta name="description" content="Conversemos. En MiTienda estamos para acompañarte y escuchar tus ideas." />
+  <title>Contacto | MiTienda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="estilos.css" />
+  <link rel="stylesheet" href="contacto.css" />
 </head>
+<body class="contact-page">
+  <header class="navbar">
+    <div class="contenedor nav-contenido">
+      <a href="index.html" class="logo" aria-label="MiTienda, inicio"><span class="brand-mark">m</span> mi<strong>Tienda</strong></a>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a><a href="catalogo.html">Productos</a><a class="activo" href="contacto.html">Contacto</a>
+      </nav>
+      <a href="catalogo.html" class="contact-nav-cta">Ver catálogo <span>↗</span></a>
+    </div>
+  </header>
 
-<body>
+  <main class="contenedor contact-main" id="inicio">
+    <section class="contact-hero">
+      <div class="contact-hero-copy">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> HABLEMOS, ESTAMOS AQUÍ</span>
+        <h1>Las buenas ideas<br /><span>empiezan conversando.</span></h1>
+        <p>¿Tienes una pregunta, una sugerencia o quieres contarnos sobre tu tienda? Nos encantará leerte.</p>
+      </div>
+      <div class="contact-hero-art" aria-hidden="true"><div class="contact-orb"></div><div class="contact-note note-back"></div><div class="contact-note note-front"><span class="note-spark">✳</span><span class="note-lines"><i></i><i></i><i></i></span><span class="note-sign">con cariño,<br /><b>MiTienda</b></span></div><span class="contact-art-caption">UN MENSAJE<br />PUEDE SER EL INICIO</span></div>
+      <div class="contact-hero-foot"><span>TE LEEMOS CON ATENCIÓN</span><span>MI TIENDA · CONTIGO</span></div>
+    </section>
 
-    <!-- ===== BARRA DE NAVEGACIÓN (NAVBAR) ===== -->
-    <header class="navbar">
-        <div class="contenedor nav-contenido">
-            <a href="index.html" class="logo"> Mi<strong>Tienda</strong></a>
-            <nav class="nav-links">
-                <a href="index.html">Inicio</a>
-                <a href="#productos">Productos</a>
-                <a href="contacto.html">Contacto</a>
-            </nav>
+    <section class="contact-content" aria-label="Escríbenos y revisa mensajes">
+      <aside class="contact-aside">
+        <span class="eyebrow">UN ESPACIO PARA TI</span>
+        <h2>Cuéntanos,<br />¿en qué podemos ayudarte?</h2>
+        <p>Estamos aquí para hacer que tu experiencia con MiTienda sea cada vez mejor.</p>
+        <div class="contact-points">
+          <div class="contact-point"><span class="point-icon point-mint">✳</span><div><strong>¿Tienes una duda?</strong><small>Escríbenos y cuéntanos qué necesitas.</small></div></div>
+          <div class="contact-point"><span class="point-icon point-sand">♡</span><div><strong>¿Se te ocurrió algo?</strong><small>Las sugerencias siempre son bienvenidas.</small></div></div>
+          <div class="contact-point"><span class="point-icon point-rose">↗</span><div><strong>¿Quieres saludarnos?</strong><small>También nos alegra saber de ti.</small></div></div>
         </div>
-    </header>
+        <div class="aside-quote"><span>“</span><p>Detrás de cada mensaje hay una persona. Estamos aquí para escucharte.</p></div>
+      </aside>
 
-    <!-- ===== CONTENIDO PRINCIPAL ===== -->
-    <main class="contenedor" id="inicio">
-        <div class="encabezado-principal">
-            <h1>Contacto & Mensajes</h1>
-            <p>Contáctanos o envíanos un mensaje</p>
-        </div>
+      <section class="tarjeta contact-form-card" id="contacto" aria-labelledby="tituloFormulario">
+        <div class="contact-card-heading"><div><span class="card-kicker">TU MENSAJE</span><h2 id="tituloFormulario">Escríbenos</h2></div><span class="contact-step">01 <i>/ 02</i></span></div>
+        <p class="contact-form-intro">Déjanos tus datos y un poquito de contexto. Te leemos con atención.</p>
+        <form id="formularioContacto">
+          <input type="hidden" id="contactoId" value="" />
+          <div class="campo"><label for="nombre">¿Cómo te llamas?</label><input type="text" id="nombre" name="nombre" autocomplete="name" placeholder="Tu nombre" required /></div>
+          <div class="campo"><label for="correo">Tu correo electrónico</label><input type="email" id="correo" name="correo" autocomplete="email" placeholder="nombre@correo.com" required /></div>
+          <div class="campo"><label for="asunto">¿De qué quieres hablar?</label><input type="text" id="asunto" name="asunto" placeholder="Escribe el asunto" required /></div>
+          <div class="campo"><label for="mensaje">Tu mensaje</label><textarea id="mensaje" name="mensaje" rows="4" placeholder="Cuéntanos un poco más…" required></textarea></div>
+          <div class="acciones-form"><button type="submit" id="btnGuardar" class="btn btn-guardar">Enviar mensaje <span>↗</span></button><button type="button" id="btnCancelar" class="btn btn-cancelar" style="display:none">Cancelar</button></div>
+        </form>
+        <div class="privacy-note"><span>✦</span> Usaremos tus datos solo para responder tu mensaje.</div>
+      </section>
+    </section>
 
-        <div class="panel-tienda">
-            <!-- SECCIÓN 1: Formulario Contacto -->
-            <section class="tarjeta" id="contacto">
-                <h2 id="tituloFormulario">Contáctanos</h2>
+    <section class="tarjeta inbox-card" id="mensajes" aria-labelledby="inboxTitle">
+      <div class="inbox-heading"><div><span class="card-kicker">CONVERSACIONES</span><h2 id="inboxTitle">Mensajes recibidos</h2><p>Un registro de lo que nos han compartido.</p></div><span class="inbox-icon">✉</span></div>
+      <div id="listaMensajes" class="lista-mensajes"><div class="inbox-empty"><span>✳</span><strong>Preparando la bandeja</strong><p>En un momento aparecerán los mensajes.</p></div></div>
+    </section>
+  </main>
 
-                <form id="formularioContacto">
-                    <!-- Campo oculto para almacenar el ID en caso de edición -->
-                    <input type="hidden" id="contactoId" value="" />
-
-                    <div class="campo">
-                        <label for="nombre">Nombre:</label>
-                        <input type="text" id="nombre" placeholder="Ej: Diana Rodríguez" required />
-                    </div>
-
-                    <div class="campo">
-                        <label for="correo">Correo electrónico:</label>
-                        <input type="email" id="correo" placeholder="Ej: diana@ejemplo.com" required />
-                    </div>
-
-                    <div class="campo">
-                        <label for="asunto">Asunto:</label>
-                        <input type="text" id="asunto" placeholder="Ej: Solicitud de reembolso" required></input>
-                    </div>
-
-                    <div class="campo">
-                        <label for="mensaje">Mensaje:</label>
-                        <textarea id="mensaje" placeholder="Ej: Tengo una pregunta sobre uno de sus productos..."
-                            required></textarea>
-                    </div>
-
-                    <div class="acciones-form">
-                        <button type="submit" id="btnGuardar" class="btn btn-guardar">Enviar Mensaje</button>
-                        <button type="button" id="btnCancelar" class="btn btn-cancelar"
-                            style="display: none;">Cancelar</button>
-                    </div>
-                </form>
-            </section>
-
-            <!-- SECCIÓN 2: Lista de Mensajes -->
-            <section class="tarjeta" id="mensajes">
-                <h2>Lista de Mensajes</h2>
-                <div id="listaMensajes" class="lista-mensajes">
-                    <!-- Los mensajes se cargan desde app.js -->
-                </div>
-            </section>
-        </div>
-    </main>
-
-    <!-- ===== PIE DE PÁGINA (FOOTER) ===== -->
-    <footer class="footer">
-        <div class="contenedor footer-contenido">
-            <p>&copy; 2026 Mi Tienda - Proyecto Formativo con Node.js, Express y MySQL.</p>
-        </div>
-    </footer>
-
-    <script src="app.js"></script>
+  <footer class="footer contact-footer"><div class="contenedor footer-inner"><a class="logo footer-logo" href="index.html"><span class="brand-mark">m</span> mi<strong>Tienda</strong></a><span>Gracias por pasar a saludar.</span><span>© 2026 MiTienda</span></div></footer>
+  <script src="app.js"></script>
 </body>
-
 </html>
