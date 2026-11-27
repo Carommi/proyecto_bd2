@@ -9,15 +9,74 @@ const API_URL =
 const listaProductos = document.getElementById("listaProductos");
 const formulario = document.getElementById("formularioProducto");
 const productoId = document.getElementById("productoId");
+const imagenUrlActual = document.getElementById("imagenUrlActual");
 const nombreInput = document.getElementById("nombre");
 const precioInput = document.getElementById("precio");
 const stockInput = document.getElementById("stock");
+const imagenArchivo = document.getElementById("imagenArchivo");
+const contenedorVistaPrevia = document.getElementById("contenedorVistaPrevia");
+const vistaPreviaImagen = document.getElementById("vistaPreviaImagen");
+const textoVistaPrevia = document.getElementById("textoVistaPrevia");
 const btnGuardar = document.getElementById("btnGuardar");
 const btnCancelar = document.getElementById("btnCancelar");
 const tituloFormulario = document.getElementById("tituloFormulario");
 const formContacto = document.getElementById("formularioContacto");
 const contactoId = document.getElementById("contactoId");
 const listaMensajes = document.getElementById("listaMensajes");
+
+
+// Guardamos los productos en memoria para cargarlos fácilmente al editar
+
+let productosMemoria = [];
+
+// Imagen SVG por defecto cuando un producto aún no tiene image subida a Cloudinary
+
+const IMAGEN_POR_DEFECTO =
+    "data:image/svg+xml,utf8," +
+    encodeURIComponent(
+        `<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='none' font-size='20'>No Image</text>
+    
+    <defs>
+        <linearGradient id= "bg" x1 = "0" y1 = "0" x2 = "1" y2 = "1">
+            <stop offset = "0%" stopColor="#0f172a"></stop>
+            <stop offset = "100%" stopColor="#1e3a8a"></stop>
+        </linearGradient>
+    </defs>
+
+    <rect width='200' height='200' fill='url(#bg)'/>
+    <rect x ="135" y= "70" width="130" height="60" rx="10" fill="none" stroke="white" stroke-width="2"/>
+    <rect x1 ="175" y1= "130" x2="255" y2="180" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    <line x1 ="200" y1= "160" x2="200" y2="180" stroke="white" stroke-width="4"/>
+    <text x ="100" y= "120" font-family="Arial, sans-serif" font-size="16" fill="white">
+        miTienda - Sin imagen
+    </text>
+   </svg>
+`);
+
+// Convertir un archivo seleccionado en <input type = "file" a cadena Base64>
+function convertirArchivoABase64(archivo) {
+    return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(lector.result);
+        lector.onerror = (error) => reject(error);
+        lector.readAsDataURL(archivo);
+    })
+}
+
+// Mostrar vista inmediata cuando el usuario escoge una iamgen de su PC
+
+if (imagenArchivo) {
+    imagenArchivo.addEventListener("change", async (e) => {
+        const archivo = e.target.files[0];
+        if (!archivo) {
+            return;
+
+            const base64 = await convertirArchivoABase64(archivo);
+            vistaPreviaImagen.src = base64;
+            contenedorVistaPrevia.style.display = "flex";
+        }
+    })
+}
 
 // 1. Función para consultar los productos y mostrarlos en el DOM (READ)
 async function cargarProductos() {
@@ -26,6 +85,7 @@ async function cargarProductos() {
     try {
         const respuesta = await fetch(`${API_URL}/productos`);
         const productos = await respuesta.json();
+        productosMemoria = Array.isArray(productos) ? productos : []; // Guardar en memoria para editar
 
         listaProductos.innerHTML = "";
 
@@ -34,12 +94,18 @@ async function cargarProductos() {
             return;
         }
 
-        productos.forEach((producto) => {
+        productosMemoria.forEach((producto) => {
             const elemento = document.createElement("div");
             elemento.classList.add("producto");
 
+            const urlfoto = producto.imagen_url ? producto.imagen_url : IMAGEN_POR_DEFECTO;
+
             elemento.innerHTML = `
         <div>
+            <img src = "${urlFoto}" alt = "${producto.nombre}" class="producto-imagen"/>
+        </div>
+        <div class ="producto-info">
+         <div>
           <h3>${producto.nombre}</h3>
           <p class="producto-precio">Precio: $${producto.precio}</p>
           <p>Stock: ${producto.stock} unidades</p>
@@ -48,7 +114,8 @@ async function cargarProductos() {
           <button class="btn-editar" onclick="cargarEnFormulario(${producto.id}, '${producto.nombre}', ${producto.precio}, ${producto.stock})">Editar</button>
           <button class="btn-eliminar" onclick="eliminarProducto(${producto.id})">Eliminar</button>
         </div>
-      `;
+      </div>
+    `;
 
             listaProductos.appendChild(elemento);
         });
@@ -58,11 +125,25 @@ async function cargarProductos() {
 }
 
 // 2. Cargar datos del producto en el formulario para editar (UPDATE - Paso 1)
-function cargarEnFormulario(id, nombre, precio, stock) {
-    productoId.value = id;
-    nombreInput.value = nombre;
-    precioInput.value = precio;
-    stockInput.value = stock;
+function cargarEnFormulario(id) {
+
+    const producto = productosMemoria.find((p) => p.id === id);
+    if (!producto) return;
+
+    productoId.value = producto.id;
+    nombreInput.value = producto.nombre;
+    precioInput.value = producto.precio;
+    stockInput.value = producto.stock;
+    imagenUrlActual.value = producto.imagen_url || "";
+    if (imagenArchivo) imagenArchivo.value = ""; // Limpiar input de archivo al editar
+
+    if (producto.imagen_url && contenedorVistaPrevia) {
+        vistaPreviaImagen.src = producto.imagen_url;
+        textoVistaPrevia.textContent = "Imagen actual en Cloudinary (Elige otra si deseas cambiarla)";
+        contenedorVistaPrevia.style.display = "flex";
+    } else if (contenedorVistaPrevia) {
+        contenedorVistaPrevia.style.display = "none";
+    }
 
     tituloFormulario.textContent = "Editar Producto";
     btnGuardar.textContent = "Actualizar Producto";
@@ -72,8 +153,12 @@ function cargarEnFormulario(id, nombre, precio, stock) {
 
 // Cancelar edición y restaurar formulario
 function cancelarEdicion() {
+    if (!formulario) return;
     formulario.reset();
     productoId.value = "";
+
+    if (imagenUrlActual) imagenUrlActual.value = "";
+    if (contenedorVistaPrevia) contenedorVistaPrevia.style.display = "none";
     tituloFormulario.textContent = "Registrar Producto";
     btnGuardar.textContent = "Guardar Producto";
     btnCancelar.style.display = "none";
@@ -91,32 +176,50 @@ if (formulario) {
         const id = productoId.value;
         const nombre = nombreInput.value;
         const precio = precioInput.value;
-        const stock = stockInput.value;
+        const imagen_url = imagenUrlActual ? imagenUrlActual.value : null;
+        const archivoSeleccionado = imagenArchivo?.files[0];
+
+        const textoOriginalBoton = btnGuardar.textContent;
 
         try {
-            if (id) {
-                // MODO ACTUALIZAR (PUT)
-                await fetch(`${API_URL}/productos/${id}`, {
-                    method: "PUT",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ nombre, precio, stock }),
-                });
-            } else {
-                // MODO CREAR (POST)
-                await fetch(`${API_URL}/productos`, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ nombre, precio, stock }),
-                });
+            btnGuardar.disabled = true;
+            btnGuardar.textContent = archivoSeleccionado ? "Subiendo imagen..." : "Guardando...";
+
+            let imagenBase64 = null;
+            if (archivoSeleccionado) {
+                imagenBase64 = await convertirArchivoBase64(archivoSeleccionado);
+            }
+            const respuesta = await fetch(id ? `${API_URL}/productos/${id}` : `${API_URL}/productos`, {
+                method: id ? "PUT" : "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    nombre,
+                    precio,
+                    stock,
+                    imagen_url,
+                    imagenBase64,
+                }),
+            });
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                alert("Aviso: " + (datos.mensaje || "No se pudo guardar el producto."));
+                return;
             }
 
             cancelarEdicion(); // Limpiar formulario y restaurar botones
             cargarProductos(); // Refrescar la lista en pantalla
         } catch (error) {
             console.error("Error al guardar el producto:", error);
+            alert("Error de conexión con el servidor.");
+        } finally {
+            btnGuardar.disabled = false;
+            btnGuardar.textContent = textoOriginalBoton;
         }
     });
 }
+
 
 // 4. Eliminar un producto (DELETE)
 async function eliminarProducto(id) {
