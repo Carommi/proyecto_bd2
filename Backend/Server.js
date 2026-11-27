@@ -199,7 +199,7 @@ esquemaProductosListo
         });
     })
     .catch((error) => {
-        console.error("No se pudo preparar la tabla de productos:", error.message);
+        console.error("ERROR COMPLETO:", error);
         process.exitCode = 1;
     });
 
