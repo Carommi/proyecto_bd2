@@ -1,9 +1,9 @@
-require("dotenv").config();
+﻿require("dotenv").config();
 const express = require("express");
 const path = require("path");
 const cors = require("cors");
-const conexion = require("./db"); // Importamos la conexión creada en db.js
-const { subirImagenCloudinary } = require("./cloudinary"); // Importamos la función para subir imágenes a Cloudinary
+const conexion = require("./db"); // Importamos la conexiÃ³n creada en db.js
+const { subirImagenCloudinary } = require("./cloudinary"); // Importamos la funciÃ³n para subir imÃ¡genes a Cloudinary
 
 const app = express();
 const frontendPath = path.join(__dirname, "../Frontend");
@@ -11,19 +11,26 @@ const frontendPath = path.join(__dirname, "../Frontend");
 // Middlewares globales
 app.use(cors()); // Permitir peticiones desde el frontend
 
-// Aplicamos el límite de tamaño de 10MB para las solicitudes entrantes, especialmente útil para subir imágenes en Base64
+// Aplicamos el lÃ­mite de tamaÃ±o de 10MB para las solicitudes entrantes, especialmente Ãºtil para subir imÃ¡genes en Base64
 app.use(express.json({ limit: "10mb" })); // Habilitar la lectura de datos en formato JSON en el cuerpo (req.body)
 
 // Verificar que la tabla 'productos' en MySQL tenga la columna imagen_url
 
-conexion.query("SHOW COLUMNS FROM productos LIKE 'imagen_url'", (error, resultados) => {
-    if (error && Array.isArray(resultados) && resultados.length === 0) {
-        conexion.query("ALTER TABLE productos ADD COLUMN imagen_url VARCHAR(500) DEFAULT NULL", (errorAlter) => {
-            if (!errorAlter) {
-                console.error("Columna 'imagen_url'verificada/agregada en la tabla 'productos':");
-            }
+let columnaIdProducto = "idProducto";
+const esquemaProductosListo = new Promise((resolve, reject) => {
+    conexion.query("SHOW COLUMNS FROM Productos", (error, columnas) => {
+        if (error) return reject(error);
+
+        const nombres = new Set(columnas.map((columna) => columna.Field));
+        if (nombres.has("id")) columnaIdProducto = "id";
+        if (nombres.has("imagen_url")) return resolve();
+
+        conexion.query("ALTER TABLE Productos ADD COLUMN imagen_url VARCHAR(500) DEFAULT NULL", (errorAlter) => {
+            if (errorAlter) return reject(errorAlter);
+            console.log("Columna imagen_url agregada a Productos.");
+            resolve();
         });
-    }
+    });
 });
 
 
@@ -38,7 +45,7 @@ app.get("/", (req, res) => {
 
 // 1. Obtener todos los productos (READ)
 app.get("/productos", (req, res) => {
-    const sql = "SELECT idProducto AS id, nombre, precio, stock FROM Productos";
+    const sql = `SELECT ${columnaIdProducto} AS id, nombre, precio, stock, imagen_url FROM Productos`;
 
     conexion.query(sql, (error, resultados) => {
         if (error) {
@@ -51,47 +58,72 @@ app.get("/productos", (req, res) => {
 });
 
 // 2. Crear un nuevo producto (CREATE)
-app.post("/productos", (req, res) => {
-    const { nombre, precio, stock } = req.body;
+app.post("/productos", async (req, res) => {
+    try {
+        const { nombre, precio, stock, imagenBase64, imagen_url } = req.body;
+        let urlImagenFinal = imagen_url || null
 
-    // Consulta parametrizada con '?' para prevenir inyección SQL
-    const sql = "INSERT INTO Productos (nombre, precio, stock) VALUES (?, ?, ?)";
-    const valores = [nombre, precio, stock];
-
-    conexion.query(sql, valores, (error, resultado) => {
-        if (error) {
-            console.error("Error al insertar:", error);
-            return res.status(500).json({ mensaje: "Error al crear el producto" });
+        // Si el usuario seleccionÃ³ un achivo de imagen la subimos a cloudinary
+        if (imagenBase64) {
+            urlImagenFinal = await subirImagenCloudinary(imagenBase64);
         }
 
-        res.status(201).json({
-            mensaje: "Producto creado correctamente",
-            id: resultado.insertId,
+        // Consulta parametrizada con '?' para prevenir inyecciÃ³n SQL
+        const sql = "INSERT INTO Productos (nombre, precio, stock, imagen_url) VALUES (?, ?, ?, ?)";
+        const valores = [nombre, precio, stock, urlImagenFinal];
+
+        conexion.query(sql, valores, (error, resultado) => {
+            if (error) {
+                console.error("Error al insertar:", error);
+                return res.status(500).json({ mensaje: "Error al crear el producto" });
+            }
+
+            res.status(201).json({
+                mensaje: "Producto creado correctamente",
+                id: resultado.insertId,
+            });
         });
-    });
+    } catch (error) {
+        console.error("Error al subir la imagen o crear producto:", error.message);
+        res.status(500).json({ mensaje: "Error al subir la imagen a Cloudinary" });
+    }
 });
 
 // 3. Actualizar un producto existente (UPDATE)
-app.put("/productos/:id", (req, res) => {
-    const id = req.params.id;
-    const { nombre, precio, stock } = req.body;
+app.put("/productos/:id", async (req, res) => {
+    try {
+        const id = req.params.id;
+        const { nombre, precio, stock, imagenBase64, imagen_url } = req.body;
+        let urlImagenFinal = imagen_url || null;
 
-    const sql = "UPDATE Productos SET nombre = ?, precio = ?, stock = ? WHERE idProducto = ?";
-    const valores = [nombre, precio, stock, id];
-
-    conexion.query(sql, valores, (error, resultado) => {
-        if (error) {
-            console.error("Error al actualizar:", error);
-            return res.status(500).json({ mensaje: "Error al actualizar el producto" });
+        // Si el usuario escogiÃ³ una nueva imagen al editar, la subimos a Cloudinary y reemplazamos el enlace 
+        if (imagenBase64) {
+            urlImagenFinal = await subirImagenCloudinary(imagenBase64);
         }
-        res.json({ mensaje: "Producto actualizado correctamente" });
-    });
+
+        const sql = `UPDATE Productos SET nombre = ?, precio = ?, stock = ?, imagen_url = COALESCE(?, imagen_url) WHERE ${columnaIdProducto} = ?`;
+        const valores = [nombre, precio, stock, urlImagenFinal, id];
+
+        conexion.query(sql, valores, (error, resultado) => {
+            if (error) {
+                console.error("Error al actualizar:", error);
+                return res.status(500).json({ mensaje: "Error al actualizar el producto" });
+            }
+            res.json({
+                mensaje: "Producto actualizado correctamente",
+                imagen_url: urlImagenFinal,
+            });
+        });
+    } catch (error) {
+        console.error("Error al actualizar el producto:", error.message);
+        res.status(500).json({ mensaje: "Error al actualizar el producto" });
+    }
 });
 
 // 4. Eliminar un producto (DELETE)
 app.delete("/productos/:id", (req, res) => {
     const id = req.params.id;
-    const sql = "DELETE FROM Productos WHERE idProducto = ?";
+    const sql = `DELETE FROM Productos WHERE ${columnaIdProducto} = ?`;
 
     conexion.query(sql, [id], (error, resultado) => {
         if (error) {
@@ -110,7 +142,7 @@ app.delete("/productos/:id", (req, res) => {
 app.post("/contacto", (req, res) => {
     const { nombre, email, asunto, mensaje } = req.body;
 
-    // Validación básica de campos requeridos
+    // ValidaciÃ³n bÃ¡sica de campos requeridos
     if (!nombre || !email || !asunto || !mensaje) {
         return res.status(400).json({ mensaje: "Todos los campos son obligatorios" });
     }
@@ -125,7 +157,7 @@ app.post("/contacto", (req, res) => {
         }
 
         res.status(201).json({
-            mensaje: "Mensaje de contacto enviado con éxito",
+            mensaje: "Mensaje de contacto enviado con Ã©xito",
             id: resultado.insertId,
         });
     });
@@ -160,6 +192,14 @@ app.delete("/contacto/:id", (req, res) => {
 
 // Iniciar servidor en el puerto 3000
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`Servidor ejecutándose en http://localhost:${PORT}`);
-});
+esquemaProductosListo
+    .then(() => {
+        app.listen(PORT, () => {
+            console.log(`Servidor listo en http://localhost:${PORT}`);
+        });
+    })
+    .catch((error) => {
+        console.error("No se pudo preparar la tabla de productos:", error.message);
+        process.exitCode = 1;
+    });
+

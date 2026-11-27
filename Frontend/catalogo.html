@@ -80,6 +80,14 @@
               <div class="campo"><label for="stock">Unidades</label><input type="number" id="stock" min="0"
                   placeholder="12" required /></div>
             </div>
+            <div class="campo campo-imagen">
+              <label for="imagenArchivo">Imagen del producto</label>
+              <label class="selector-imagen" for="imagenArchivo">
+                <span class="selector-imagen-icon" aria-hidden="true">↥</span>
+                <span><strong>Elegir imagen</strong><small>Busca un archivo en tu equipo</small></span>
+              </label>
+              <input type="file" id="imagenArchivo" accept="image/*" class="input-imagen" />
+            </div>
             <div class="acciones-form"><button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar producto
                 <span>↗</span></button><button type="button" id="btnCancelar" class="btn btn-cancelar"
                 style="display:none">Cancelar</button></div>

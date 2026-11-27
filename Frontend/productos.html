@@ -67,22 +67,26 @@
                         <small class="ayuda-campo">Puedes elegir una imagen de tus archivos</small>
                     </div>
 
-
-                    <div class="acciones-form">
-                        <button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar Producto</button>
-                        <button type="button" id="btnCancelar" class="btn btn-cancelar"
-                            style="display: none;">Cancelar</button>
+                    <div id="contenedorVistaPrevia" class="vista-previa-contenedor" style="display: none;">
+                        <img id="vistaPreviaImagen" src="" alt="Vista previa del producto" />
+                        <span id="textoVistaPrevia">Imagen Seleccionada</span>
                     </div>
-                </form>
-            </section>
 
-            <!-- SECCIÓN 2: Lista de Productos -->
-            <section class="tarjeta" id="productos">
-                <h2>Lista de Productos</h2>
-                <div id="listaProductos" class="lista-productos">
-                    <!-- Los productos se cargan desde app.js -->
-                </div>
-            </section>
+
+        <div class="acciones-form">
+            <button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar Producto</button>
+            <button type="button" id="btnCancelar" class="btn btn-cancelar" style="display: none;">Cancelar</button>
+        </div>
+        </form>
+        </section>
+
+        <!-- SECCIÓN 2: Lista de Productos -->
+        <section class="tarjeta" id="productos">
+            <h2>Lista de Productos</h2>
+            <div id="listaProductos" class="lista-productos">
+                <!-- Los productos se cargan desde app.js -->
+            </div>
+        </section>
         </div>
     </main>
 
