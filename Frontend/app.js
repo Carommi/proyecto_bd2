@@ -65,17 +65,41 @@ function convertirArchivoABase64(archivo) {
 
 // Mostrar vista inmediata cuando el usuario escoge una iamgen de su PC
 
-if (imagenArchivo) {
+// Mostrar vista previa cuando el usuario selecciona una imagen
+if (imagenArchivo && vistaPreviaImagen && contenedorVistaPrevia) {
     imagenArchivo.addEventListener("change", async (e) => {
         const archivo = e.target.files[0];
-        if (!archivo) {
-            return;
 
-            const base64 = await convertirArchivoABase64(archivo);
-            vistaPreviaImagen.src = base64;
-            contenedorVistaPrevia.style.display = "flex";
+        if (!archivo) {
+            contenedorVistaPrevia.style.display = "none";
+            return;
         }
-    })
+
+        if (!archivo.type.startsWith("image/")) {
+            alert("Selecciona un archivo de imagen válido.");
+            imagenArchivo.value = "";
+            contenedorVistaPrevia.style.display = "none";
+            return;
+        }
+
+        if (archivo.size > 6 * 1024 * 1024) {
+            alert("La imagen no puede superar los 6 MB.");
+            imagenArchivo.value = "";
+            contenedorVistaPrevia.style.display = "none";
+            return;
+        }
+
+        try {
+            const base64 = await convertirArchivoABase64(archivo);
+
+            vistaPreviaImagen.src = base64;
+            textoVistaPrevia.textContent = archivo.name;
+            contenedorVistaPrevia.style.display = "flex";
+        } catch (error) {
+            console.error("Error al mostrar la imagen:", error);
+            alert("No se pudo cargar la vista previa.");
+        }
+    });
 }
 
 // 1. Función para consultar los productos y mostrarlos en el DOM (READ)
@@ -102,7 +126,7 @@ async function cargarProductos() {
 
             elemento.innerHTML = `
         <div>
-            <img src = "${urlFoto}" alt = "${producto.nombre}" class="producto-imagen"/>
+            <img src = "${urlfoto}" alt = "${producto.nombre}" class="producto-imagen"/>
         </div>
         <div class ="producto-info">
          <div>
@@ -176,6 +200,7 @@ if (formulario) {
         const id = productoId.value;
         const nombre = nombreInput.value;
         const precio = precioInput.value;
+        const stock = stockInput.value;
         const imagen_url = imagenUrlActual ? imagenUrlActual.value : null;
         const archivoSeleccionado = imagenArchivo?.files[0];
 
@@ -187,7 +212,7 @@ if (formulario) {
 
             let imagenBase64 = null;
             if (archivoSeleccionado) {
-                imagenBase64 = await convertirArchivoBase64(archivoSeleccionado);
+                imagenBase64 = await convertirArchivoABase64(archivoSeleccionado);
             }
             const respuesta = await fetch(id ? `${API_URL}/productos/${id}` : `${API_URL}/productos`, {
                 method: id ? "PUT" : "POST",

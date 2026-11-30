@@ -87,6 +87,10 @@
                 <span><strong>Elegir imagen</strong><small>Busca un archivo en tu equipo</small></span>
               </label>
               <input type="file" id="imagenArchivo" accept="image/*" class="input-imagen" />
+              <div id="contenedorVistaPrevia" class="vista-previa-contenedor" style="display: none;">
+                <img id="vistaPreviaImagen" src="" alt="Vista previa del producto" />
+                <span id="textoVistaPrevia">Imagen seleccionada</span>
+              </div>
             </div>
             <div class="acciones-form"><button type="submit" id="btnGuardar" class="btn btn-guardar">Guardar producto
                 <span>↗</span></button><button type="button" id="btnCancelar" class="btn btn-cancelar"

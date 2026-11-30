@@ -148,6 +148,25 @@ form {
     gap: 6px;
 }
 
+.vista-previa-contenedor {
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.vista-previa-contenedor img {
+    flex: 0 0 100px;
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.vista-previa-contenedor span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
 label {
     font-size: 0.9rem;
     font-weight: 600;
