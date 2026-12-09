@@ -76,11 +76,6 @@
           <span class="step-number">01 <i>/ 02</i></span>
         </div>
         <p class="card-description">Tu opinión ayuda a otras personas y nos permite seguir mejorando.</p>
-        <div class="form-pending-note">
-          <span aria-hidden="true">✦</span>
-          <p>La recepción de reseñas todavía no está habilitada. Puedes completar el formulario, pero tus datos no se enviarán ni guardarán.</p>
-        </div>
-
         <form id="formularioResenaCRUD">
           <div class="campo">
             <label for="producto">Producto</label>
@@ -145,6 +140,7 @@
           <div id="mensajeFormulario" class="form-message" role="status" aria-live="polite" hidden></div>
           <div class="acciones-form">
             <button type="submit" id="btnGuardarResena" class="btn btn-guardar">Enviar reseña <span>↗</span></button>
+            <button type="button" id="btnCancelarResena" class="btn btn-cancelar" hidden>Cancelar</button>
           </div>
         </form>
         <p class="privacy-note"><span>✦</span> Comparte una opinión respetuosa y basada en tu experiencia.</p>
@@ -155,7 +151,7 @@
           <div>
             <span class="card-kicker">VOCES DE LA COMUNIDAD</span>
             <h2 id="reviewListTitle">Reseñas recientes</h2>
-            <p id="contadorResenas">Recepción próximamente</p>
+            <p id="contadorResenas">Cargando reseñas...</p>
           </div>
           <span class="list-icon" aria-hidden="true">✳</span>
         </div>
@@ -165,8 +161,8 @@
         </label>
         <div id="estadoResenas" class="list-state" role="status" aria-live="polite">
           <span class="state-icon">✳</span>
-          <strong>Reseñas próximamente</strong>
-          <p>Este espacio estará disponible cuando se habilite la recepción de reseñas.</p>
+          <strong>Cargando reseñas</strong>
+          <p>Estamos consultando las opiniones de la comunidad.</p>
         </div>
         <div id="listaResenas" class="review-list" aria-live="polite"></div>
       </section>

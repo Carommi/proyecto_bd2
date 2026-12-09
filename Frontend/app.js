@@ -360,7 +360,222 @@ async function eliminarMensaje(idMensaje) {
         alert("No se pudo conectar con el servidor para eliminar.");
     }
 }
+
+// Módulo de reseñas de productos (CRUD)
+
+const listaResenas = document.getElementById("listaResenas");
+const formularioResenas = document.getElementById("formularioResena");
+const resenaInput = document.getElementById("resenaId");
+const resenaProductoInput = document.getElementById("resenaProducto");
+const resenaClienteInput = document.getElementById("resenaCliente");
+const resenaCalificacionInput = document.getElementById("resenaCalificacion");
+const resenaEtiquetasInput = document.getElementById("resenaEtiquetas");
+const resenaProsInput = document.getElementById("resenaPros");
+const resenaContraInput = document.getElementById("resenaContras");
+const resenaComentarioInput = document.getElementById("resenaComentario");
+const btnGuardarResena = document.getElementById("btnGuardarResena");
+const btnCancelarResena = document.getElementById("btnCancelarResena");
+const tituloFormularioResena = document.getElementById("tituloFormularioResena");
+
+let resenasMemoria = [];
+
+// 8. Consultar las resenas y mostrarlas en el DOM (READ)
+async function cargarResenas() {
+    if (!listaResenas) return;
+
+    try {
+        const respuesta = await fetch(`${API_URL}/resenas`);
+        const resenas = await respuesta.json();
+        resenasMemoria = Array.isArray(resenas) ? resenas : [];
+
+        listaResenas.innerHTML = "";
+
+        if (resenasMemoria.length === 0) {
+            listaResenas.innerHTML =
+                "<p style ='color: 64748b;'> No hay reseñas registradas todavía. </p>";
+            return;
+        }
+        resenasMemoria.forEach((resena) => {
+            const estrellasLlenas = "★".repeat(Number(resena.calificacion) || 5);
+            const estrellasVacias = "☆".repeat(5 - (Number(resena.calificacion) || 5));
+
+            const fechaFormateada = resena.fecha ? new Date(resena.fecha).toLocaleDateString("es-ES", {
+                dateStyle: "short",
+                timeStyle: "short",
+            })
+                : "Reciente";
+
+            const etiquetasHTML =
+                Array.isArray(resena.etiquetas) && resena.etiquetas.length > 0
+                    ? `<div class="resena-etiquetas">
+                    ${resena.etiquetas.map((tag) => `<span class="etiqueta-mongo">${tag}</span>`.join("")).join("")}
+                </div>`
+                    : "";
+
+            const pros = resena.detalles?.pros || [];
+            const contras = resena.detalles?.contras || [];
+            const detallesHTML =
+                pros || contras
+                    ? `<div class="resena-detalles">
+                    ${pros ? ` <div class = "detalle-item detalle-pros"><p><strong>Pros:</strong> ${pros}</p></div>` : ""}
+                    ${contras ? `<div class = "detalle-item detalle-contra"><p><strong>Contras:</strong> ${contras}</p></div>` : ""}
+              </div>
+            `: "";
+
+            const tarjeta = document.createElement("div");
+            tarjeta.classList.add("resena");
+
+            tarjeta.innerHTML = `
+                <div class="resena-header">
+                    <div>
+                        <div class = "resena-producto">${resena.producto}</div>
+                        <div class = "resena-cliente">Por:<strong>${resena.cliente}</strong></div>
+                    </div>
+
+                    <div class="resena-calificacion">
+                        <span class="estrellas" title= "Calificación: ${resena.calificacion} de 5"></span>
+                        ${estrellasLlenas}${estrellasVacias}
+                    </div>
+                </div>
+
+                <div class="resena-comentario"><p>${resena.comentario}</p></div>
+
+                ${etiquetasHTML}
+                ${detallesHTML}
+
+                <div class="resena-footer">
+                    <span class="resena-fecha">${fechaFormateada}</span>
+                    <div class="acciones">
+                        <button class="btn-editar" onclick="cargarResenaEnFormulario(${resena.id})">Editar</button>
+                        <button class="btn-eliminar" onclick="eliminarResena(${resena.id})">Eliminar</button>
+                    </div>
+                </div>
+            `;
+
+            listaResenas.appendChild(tarjeta);
+
+        });
+    } catch (error) {
+        console.error("Error al cargar reseñas:", error);
+        listaResenas.innerHTML =
+            "<p style='color: #f87171;'>Error al cargar reseñas. Intenta nuevamente más tarde.</p>";
+    }
+}
+
+// Cargar los datos de una reseña en el formulario para editar (UPDATE)
+
+function cargarResenasEnFormulario(id) {
+    const resena = resenasMemoria.find((r) => r.id === id);
+    if (!resena) return;
+
+    resenaInput.value = resena.id;
+    resenaProductoInput.value = resena.producto;
+    resenaClienteInput.value = resena.cliente;
+    resenaCalificacionInput.value = resena.calificacion || 5;
+    resenaEtiquetasInput.value = Array.isArray(resena.etiquetas) ? resena.etiquetas.join(", ") : "";
+    resenaProsInput.value = Array.isArray(resena.detalles?.pros) ? resena.detalles.pros.join(", ") : "";
+    resenaContraInput.value = Array.isArray(resena.detalles?.contras) ? resena.detalles.contras.join(", ") : "";
+    resenaComentarioInput.value = resena.comentario || "";
+
+    tituloFormularioResena.textContent = "Editar Reseña";
+    btnGuardarResena.textContent = "Actualizar Reseña";
+    btnCancelarResena.style.display = "block";
+    resenaProductoInput.focus();
+}
+
+// Cancelar edición de reseña y restaurar formulario
+function cancelarEdicionResena() {
+    if (!formularioResenas) return;
+    formularioResenas.reset();
+    resenaInput.value = "";
+
+    tituloFormularioResena.textContent = "Registrar Reseña";
+    btnGuardarResena.textContent = "Guardar Reseña";
+    btnCancelarResena.style.display = "none";
+}
+
+if (btnCancelarResena) {
+    btnCancelarResena.addEventListener("click", cancelarEdicionResena);
+}
+
+// 10. Guardar o Actualizar reseña según si hay un ID seleccionado (CREATE o UPDATE)
+
+if (formularioResenas) {
+    formularioResenas.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const id = resenaInput.value;
+        const producto = resenaProductoInput.value.trim();
+        const cliente = resenaClienteInput.value.trim();
+        const calificacion = resenaCalificacionInput.value;
+        const comentario = resenaComentarioInput.value.trim();
+
+        const etiquetas = resenaEtiquetasInput.value.split(",").map((tag) => tag.trim()).filter((tag) => tag);
+
+        const detalles = {
+            pros: resenaProsInput.value.split(",").map((pro) => pro.trim()).filter((pro) => pro),
+            contras: resenaContraInput.value.split(",").map((contra) => contra.trim()).filter((contra) => contra),
+        };
+
+        const datosResena = {
+            producto,
+            cliente,
+            calificacion,
+            etiquetas,
+            detalles,
+            comentario,
+        };
+
+
+        try {
+            if (id) {
+                await fetch(`${API_URL}/resenas/${id}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(datosResena),
+                });
+            } else {
+                await fetch(`${API_URL}/resenas`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(datosResena),
+                });
+            }
+
+            cancelarEdicionResena();
+            cargarResenas();
+        } catch (error) {
+            console.error("Error al guardar la reseña:", error);
+            alert("No se pudo guardar la reseña. Verifica tu conexión con el servidor.");
+        }
+    });
+}
+
+// 11. Eliminar una reseña (DELETE)
+async function eliminarResena(id) {
+    const confirmar = confirm("¿Deseas eliminar esta reseña de la base de datos?");
+    if (!confirmar) return;
+
+    try {
+        const respuesta = await fetch(`${API_URL}/resenas/${id}`, {
+            method: "DELETE",
+        });
+
+        if (respuesta.ok) {
+            alert("Reseña eliminada correctamente.");
+            cargarResenas();
+        } else {
+            const resultado = await respuesta.json();
+            alert("Error: " + resultado.mensaje);
+        }
+    } catch (error) {
+        console.error("Error al eliminar reseña:", error);
+        alert("No se pudo conectar con el servidor para eliminar la reseña.");
+    }
+}
+
 // Llamado inicial al cargar la página
 cargarProductos();
 cargarMensajes();
+cargarResenas();
 
